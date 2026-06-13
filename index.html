@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Slides - Конструктор Презентацій</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --neon-cyan: #06b6d4;
+            --neon-purple: #a855f7;
+            --text-main: #f8fafc;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Шапка сайту */
+        header {
+            background-color: var(--panel-bg);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.1);
+        }
+
+        h1 {
+            font-size: 20px;
+            background: linear-gradient(to right, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button, input[type="color"] {
+            background: #273549;
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--neon-cyan), #0891b2);
+            border: none;
+        }
+        .btn-accent:hover {
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
+        }
+
+        /* Головний робочий простір */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Ліва панель (Списочок слайдів) */
+        .sidebar {
+            width: 220px;
+            background-color: var(--panel-bg);
+            border-right: 2px solid var(--border-color);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            padding-left: 5px;
+        }
+
+        .slides-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .slide-thumb {
+            background: #111827;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .slide-thumb.active {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
+            background: #1e1b4b;
+        }
+
+        /* Центральна зона - сам Слайд */
+        .editor-zone {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0b0f19;
+            padding: 40px;
+            position: relative;
+        }
+
+        .slide-workspace {
+            width: 800px;
+            height: 450px;
+            background-color: #ffffff;
+            color: #000000;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Поля для редагування всередині слайду */
+        .slide-title {
+            font-size: 36px;
+            font-weight: bold;
+            width: 100%;
+            margin-bottom: 20px;
+            border: 1px dashed transparent;
+            padding: 5px;
+            outline: none;
+        }
+
+        .slide-text {
+            font-size: 20px;
+            width: 100%;
+            border: 1px dashed transparent;
+            padding: 5px;
+            outline: none;
+            color: #475569;
+        }
+
+        .slide-title:focus, .slide-text:focus {
+            border-color: var(--neon-cyan);
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        /* Налаштування інструментів слайду */
+        .slide-controls {
+            position: absolute;
+            bottom: -50px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: var(--panel-bg);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .slide-controls label {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        /* Режим повноекранного перегляду */
+        .fullscreen-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            background: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fullscreen-mode .slide-workspace {
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .fullscreen-mode .slide-title, .fullscreen-mode .slide-text {
+            border: none !important;
+            background: transparent !important;
+        }
+
+        .fs-close-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚡ NeonSlides Pro</h1>
+        <div class="btn-group">
+            <button id="addSlideBtn">+ Додати слайд</button>
+            <button id="deleteSlideBtn" style="color: #ef4444;">Видалити слайд</button>
+            <button id="presentBtn" class="btn-accent">▶ Запустити показ (F5)</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Бокова панель зі слайдами -->
+        <aside class="sidebar">
+            <span class="sidebar-title">Слайди</span>
+            <div class="slides-list" id="slidesList">
+                <!-- Слайди будуть додаватися сюди через JS -->
+            </div>
+        </aside>
+
+        <!-- Робоча зона редактора -->
+        <main class="editor-zone">
+            <div class="slide-workspace" id="slideWorkspace">
+                <!-- contenteditable дозволяє користувачу клікати і писати прямо в блоці -->
+                <div class="slide-title" id="editorTitle" contenteditable="true" placeholder="Заголовок слайду">Заголовок слайду</div>
+                <div class="slide-text" id="editorText" contenteditable="true" placeholder="Текст слайду">Клікніть сюди, щоб додати свій текст...</div>
+            </div>
+
+            <!-- Нижня міні-панель для кастомізації кольорів поточного слайду -->
+            <div class="slide-controls">
+                <label>Колір фону:</label>
+                <input type="color" id="slideBgPicker" value="#ffffff">
+                <label>Колір тексту:</label>
+                <input type="color" id="slideTextColorPicker" value="#000000">
+            </div>
+        </main>
+    </div>
+
+    <!-- Кнопка виходу з повного екрану -->
+    <button class="fs-close-btn" id="closeFsBtn">Вихід (ESC)</button>
+
+    <script>
+        // База даних нашого додатку (масив об'єктів для слайдів)
+        let slides = [
+            {
+                title: "Мій перший слайд",
+                text: "Це аналог PowerPoint, створений на чистій зв'язці HTML/CSS/JS!",
+                bgColor: "#ffffff",
+                textColor: "#000000"
+            }
+        ];
+        
+        let currentSlideIndex = 0;
+
+        // Елементи DOM
+        const slidesList = document.getElementById('slidesList');
+        const slideWorkspace = document.getElementById('slideWorkspace');
+        const editorTitle = document.getElementById('editorTitle');
+        const editorText = document.getElementById('editorText');
+        const slideBgPicker = document.getElementById('slideBgPicker');
+        const slideTextColorPicker = document.getElementById('slideTextColorPicker');
+        
+        const addSlideBtn = document.getElementById('addSlideBtn');
+        const deleteSlideBtn = document.getElementById('deleteSlideBtn');
+        const presentBtn = document.getElementById('presentBtn');
+        const closeFsBtn = document.getElementById('closeFsBtn');
+
+        // Функція для оновлення списку слайдів у боковій панелі
+        function renderSidebar() {
+            slidesList.innerHTML = '';
+            slides.forEach((slide, index) => {
+                const thumb = document.createElement('div');
+                thumb.classList.add('slide-thumb');
+                if (index === currentSlideIndex) thumb.classList.add('active');
+                thumb.innerText = `Слайд ${index + 1}\n${slide.title.substring(0, 15)}...`;
+                
+                thumb.addEventListener('click', () => {
+                    saveCurrentSlideData();
+                    currentSlideIndex = index;
+                    loadSlide(currentSlideIndex);
+                });
+                
+                slidesList.appendChild(thumb);
+            });
+        }
+
+        // Функція для завантаження даних вибраного слайду в редактор
+        function loadSlide(index) {
+            const slide = slides[index];
+            editorTitle.innerText = slide.title;
+            editorText.innerText = slide.text;
+            slideWorkspace.style.backgroundColor = slide.bgColor;
+            slideWorkspace.style.color = slide.textColor;
+            editorText.style.color = slide.textColor; // Щоб текст теж міняв колір
+            
+            slideBgPicker.value = slide.bgColor;
+            slideTextColorPicker.value = slide.textColor;
+            
+            renderSidebar();
+        }
+
+        // Збереження того, що користувач зараз вводить
+        function saveCurrentSlideData() {
+            if (slides[currentSlideIndex]) {
+                slides[currentSlideIndex].title = editorTitle.innerText;
+                slides[currentSlideIndex].text = editorText.innerText;
+                slides[currentSlideIndex].bgColor = slideWorkspace.style.backgroundColor || "#ffffff";
+                slides[currentSlideIndex].textColor = slideWorkspace.style.color || "#000000";
+            }
+        }
+
+        // Створення подій для динамічного збереження при вводі
+        editorTitle.addEventListener('input', () => {
+            slides[currentSlideIndex].title = editorTitle.innerText;
+            // Оновлюємо текст у боковій панелі без перезавантаження всього стану
+            const activeThumb = document.querySelector('.slide-thumb.active');
+            if (activeThumb) activeThumb.innerText = `Слайд ${currentSlideIndex + 1}\n${editorTitle.innerText.substring(0, 15)}...`;
+        });
+        
+        editorText.addEventListener('input', () => {
+            slides[currentSlideIndex].text = editorText.innerText;
+        });
+
+        // Зміна кольорів
+        slideBgPicker.addEventListener('input', (e) => {
+            slideWorkspace.style.backgroundColor = e.target.value;
+            slides[currentSlideIndex].bgColor = e.target.value;
+        });
+
+        slideTextColorPicker.addEventListener('input', (e) => {
+            slideWorkspace.style.color = e.target.value;
+            editorText.style.color = e.target.value;
+            slides[currentSlideIndex].textColor = e.target.value;
+        });
+
+        // Кнопка: Додати слайд
+        addSlideBtn.addEventListener('click', () => {
+            saveCurrentSlideData();
+            slides.push({
+                title: "Новий слайд",
+                text: "Введіть сюди свій вміст...",
+                bgColor: "#ffffff",
+                textColor: "#000000"
+            });
+            currentSlideIndex = slides.length - 1;
+            loadSlide(currentSlideIndex);
+        });
+
+        // Кнопка: Видалити слайд
+        deleteSlideBtn.addEventListener('click', () => {
+            if (slides.length <= 1) {
+                alert("Не можна видалити єдиний слайд!");
+                return;
+            }
+            slides.splice(currentSlideIndex, 1);
+            if (currentSlideIndex >= slides.length) {
+                currentSlideIndex = slides.length - 1;
+            }
+            loadSlide(currentSlideIndex);
+        });
+
+        /* --- ЛОГІКА ПОВНОЕКРАННОГО ПРЕЗЕНТАЦІЙНОГО РЕЖИМУ --- */
+        function startPresentation() {
+            saveCurrentSlideData();
+            document.body.classList.add('fullscreen-mode');
+            closeFsBtn.style.display = 'block';
+            
+            // Зробимо поля нередагованими під час показу
+            editorTitle.contentEditable = "false";
+            editorText.contentEditable = "false";
+            
+            // Переводимо браузер у справжній Fullscreen
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            }
+        }
+
+        function endPresentation() {
+            document.body.classList.remove('fullscreen-mode');
+            closeFsBtn.style.display = 'none';
+            editorTitle.contentEditable = "true";
+            editorText.contentEditable = "true";
+            
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+        }
+
+        presentBtn.addEventListener('click', startPresentation);
+        closeFsBtn.addEventListener('click', endPresentation);
+
+        // Управління кнопками на клавіатурі (Стрілочки вліво/вправо для слайдів, ESC для виходу)
+        document.addEventListener('keydown', (e) => {
+            if (document.body.classList.contains('fullscreen-mode')) {
+                if (e.key === 'ArrowRight' || e.key === ' ') { // Вправо або пробіл
+                    if (currentSlideIndex < slides.length - 1) {
+                        currentSlideIndex++;
+                        loadSlide(currentSlideIndex);
+                    }
+                } else if (e.key === 'ArrowLeft') { // Вліво
+                    if (currentSlideIndex > 0) {
+                        currentSlideIndex--;
+                        loadSlide(currentSlideIndex);
+                    }
+                } else if (e.key === 'Escape') {
+                    endPresentation();
+                }
+            } else {
+                if (e.key === 'F5') {
+                    e.preventDefault();
+                    startPresentation();
+                }
+            }
+        });
+
+        // Старт програми
+        loadSlide(currentSlideIndex);
+    </script>
+</body>
+  </html>
+  
